@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0c1e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>OUR LOVE UNIVERSE – Merry Christmas</title>
+  <meta name="description"
+    content="Thế giới tình yêu 3D 360° tương tác dành riêng cho hai người trong mùa Giáng Sinh diệu kỳ." />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2312142b'/%3E%3Cpath d='M32 49S12 37 12 23a10 10 0 0 1 20-3 10 10 0 0 1 20 3c0 14-20 26-20 26z' fill='%23ff8ec0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/examples/jsm/": "./vendor/three/examples/jsm/",
+        "gsap": "./vendor/gsap/index.js"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <!-- Three.js WebGL Viewport -->
+  <div id="canvas-container" aria-label="Không gian 3D tương tác 360 độ"></div>
+
+  <!-- Nhạc nền chính (phát ngay khi nhấn nút "Bước vào thế giới của hai ta") -->
+  <audio id="bg-music" src="./LastChristmasWham.mp3" loop preload="auto"></audio>
+
+  <!-- Tiếng cười thật của ông già Noel ở World 1 (Christmas Island) -->
+  <audio id="santa-audio" src="./assets/audio/santa-hoho.mp3" preload="auto" hidden></audio>
+
+  <!-- Video chiếu trên Tivi lớn ở World 6 (Rạp Phim Tình Yêu)
+       Chỉ cần điền đường dẫn file video của bạn vào thuộc tính src="..." bên dưới
+       Ví dụ: src="./assets/videos/our-video.mp4" -->
+  <video id="cinema-video" src="./assets/video/cungem.mp4" playsinline webkit-playsinline preload="metadata" loop
+    hidden></video>
+
+  <!-- =======================================================================
+       NỘI DUNG & 6 HÌNH ẢNH KỶ NIỆM (CHỈ CẦN SỬA TRỰC TIẾP TRONG HTML NÀY)
+       File JS chỉ phụ trách dựng 3D, ánh sáng, chuyển động và hiệu ứng.
+       6 tấm <img src="..."> bên dưới được DÙNG CHUNG cho:
+         • 6 ảnh Polaroid treo trên cây thông (World 1 – Christmas Island)
+         • 6 khung tranh triển lãm 3D (World 3 – Our Memories)
+         • Khung ảnh trên lò sưởi (World 5 – Love Cabin, lấy ảnh số 5)
+         • Các đèn ảnh bay trên trời (World 7 – Forever Together)
+         • Modal phóng to khi nhấn vào bất kỳ bức ảnh nào
+  ======================================================================== -->
+  <section id="universe-content" class="memory-photo-sources" aria-hidden="true">
+    <!-- 1. Thông tin 7 thế giới -->
+    <div data-worlds>
+      <article data-world-id="christmas-island" data-index="0" data-roman="CHƯƠNG I" data-short-name="Đảo Tuyết"
+        data-tag="Mùa đông diệu kỳ" data-portal-label="Vào Love Garden">
+        <h3 data-field="title">Christmas Island</h3>
+        <p data-field="subtitle">Hòn đảo Giáng Sinh nổi giữa không gian tuyết trắng</p>
+      </article>
+      <article data-world-id="love-garden" data-index="1" data-roman="CHƯƠNG II" data-short-name="Vườn Tình"
+        data-tag="Vườn hồng phát sáng" data-portal-label="Vào Our Memories">
+        <h3 data-field="title">Love Garden</h3>
+        <p data-field="subtitle">Khu vườn tình yêu với hoa hồng, đèn lồng và trái tim bay</p>
+      </article>
+      <article data-world-id="our-memories" data-index="2" data-roman="CHƯƠNG III" data-short-name="Kỷ Niệm"
+        data-tag="Triển lãm ký ức 3D" data-portal-label="Vào Romantic Universe">
+        <h3 data-field="title">Our Memories</h3>
+        <p data-field="subtitle">Những khung hình kỷ niệm lơ lửng giữa dòng ánh sáng</p>
+      </article>
+      <article data-world-id="romantic-universe" data-index="3" data-roman="CHƯƠNG IV" data-short-name="Vũ Trụ"
+        data-tag="Hành tinh trái tim" data-portal-label="Vào Love Cabin">
+        <h3 data-field="title">Romantic Universe</h3>
+        <p data-field="subtitle">Hai ta đứng giữa thiên hà, ngắm hành tinh mang nhịp đập đôi</p>
+      </article>
+      <article data-world-id="love-cabin" data-index="4" data-roman="CHƯƠNG V" data-short-name="Nhà Gỗ"
+        data-tag="Mái ấm bên lò sưởi" data-portal-label="Vào Love Cinema">
+        <h3 data-field="title">Love Cabin</h3>
+        <p data-field="subtitle">Ngôi nhà gỗ ấm áp giữa rừng tuyết, ngập tràn ánh lửa yêu thương</p>
+      </article>
+      <article data-world-id="love-cinema" data-index="5" data-roman="CHƯƠNG VI" data-short-name="Rạp Phim"
+        data-tag="Rạp phim tình yêu" data-portal-label="Tới Forever Together">
+        <h3 data-field="title">Love Cinema</h3>
+        <p data-field="subtitle">Ngồi cạnh nhau xem lại đoạn phim riêng trên màn ảnh lớn</p>
+      </article>
+      <article data-world-id="forever-together" data-index="6" data-roman="CHƯƠNG VII" data-short-name="Mãi Bên Nhau"
+        data-tag="Đêm pháo hoa vĩnh cửu" data-portal-label="Về lại Đảo Tuyết">
+        <h3 data-field="title">Forever Together</h3>
+        <p data-field="subtitle">Giữa bầu trời rực sáng, nguyện ước Giáng Sinh dành riêng cho em</p>
+      </article>
+    </div>
+
+    <!-- 2. 6 ảnh & kỷ niệm dùng chung cho toàn bộ các cảnh -->
+    <div id="memory-photos" data-memories>
+      <article class="memory-item" data-memory-index="0" data-id="mem-1" data-theme="sunset-meet">
+        <img data-memory-index="0" src="./assets/images/tm01.jpg" alt="Lần Đầu Gặp Gỡ" />
+        <h3 data-field="title">Lần Đầu Gặp Gỡ</h3>
+        <span data-field="date">14 Tháng 02</span>
+        <span data-field="location">Con phố ánh đèn</span>
+        <p data-field="story">Có những cuộc gặp gỡ diễn ra thật tình cờ nhưng lại thay đổi cả một chặng đường dài.
+          Khoảnh khắc ánh mắt chạm nhau giữa hàng đèn phố lung linh, anh đã biết mùa đông năm ấy sẽ chẳng còn lạnh nữa.
+        </p>
+        <blockquote data-field="quote">“Giữa hàng ngàn người lướt qua, ánh nhìn của em khiến thời gian ngừng lại.”
+        </blockquote>
+      </article>
+      <article class="memory-item" data-memory-index="1" data-id="mem-2" data-theme="rainy-cafe">
+        <img data-memory-index="1" src="./assets/images/tm02.jpg" alt="Chiều Mưa Quán Quen" />
+        <h3 data-field="title">Chiều Mưa Quán Quen</h3>
+        <span data-field="date">09 Tháng 05</span>
+        <span data-field="location">Góc cà phê ấm áp</span>
+        <p data-field="story">Bên ngoài cửa kính mưa rơi lách tách, bên trong là hai ly đồ uống nóng hổi và câu chuyện
+          chẳng muốn dứt. Hóa ra hạnh phúc đôi khi chỉ cần ngồi đối diện nhau, cười vì một chuyện rất nhỏ.</p>
+        <blockquote data-field="quote">“Chỉ cần có em đối diện, ngày mưa bỗng hóa dịu dàng.”</blockquote>
+      </article>
+      <article class="memory-item" data-memory-index="2" data-id="mem-3" data-theme="golden-sea">
+        <img data-memory-index="2" src="./assets/images/tm03.jpg" alt="Hoàng Hôn Trên Biển" />
+        <h3 data-field="title">Hoàng Hôn Trên Biển</h3>
+        <span data-field="date">22 Tháng 07</span>
+        <span data-field="location">Bờ biển tím hồng</span>
+        <p data-field="story">Mặt trời từ từ tan xuống đường chân trời dát vàng, sóng vỗ nhẹ lên đôi chân trần. Hai bóng
+          dáng nghiêng vào nhau in dài trên cát, như một bức tranh bình yên anh muốn giữ mãi trong tim.</p>
+        <blockquote data-field="quote">“Hoàng hôn nào cũng đẹp, nhưng đẹp nhất là lúc ngắm cùng em.”</blockquote>
+      </article>
+      <article class="memory-item" data-memory-index="3" data-id="mem-4" data-theme="starry-hill">
+        <img data-memory-index="3" src="./assets/images/tm04.jpg" alt="Đêm Sao Đôi" />
+        <h3 data-field="title">Đêm Sao Đôi</h3>
+        <span data-field="date">18 Tháng 09</span>
+        <span data-field="location">Đỉnh đồi đầy gió</span>
+        <p data-field="story">Hai ta ngước nhìn bầu trời đêm trải đầy dải ngân hà, cùng chỉ tay đếm những ngôi sao băng
+          lướt qua. Anh không ước điều gì lớn lao, chỉ lặng lẽ ước rằng người bên cạnh lúc ấy sẽ đi cùng anh mãi.</p>
+        <blockquote data-field="quote">“Nếu mỗi vì sao là một điều ước, cả bầu trời này anh đều dành cho em.”
+        </blockquote>
+      </article>
+      <article class="memory-item" data-memory-index="4" data-id="mem-5" data-theme="first-winter">
+        <img data-memory-index="4" src="./assets/images/tm05.jpg" alt="Mùa Đông Đầu Tiên" />
+        <h3 data-field="title">Mùa Đông Đầu Tiên</h3>
+        <span data-field="date">24 Tháng 12</span>
+        <span data-field="location">Dưới tán cây thông</span>
+        <p data-field="story">Từng bông tuyết nhỏ rơi trên vai áo, bàn tay nhỏ bé của em nép gọn trong túi áo khoác của
+          anh. Hơi ấm truyền qua từng đầu ngón tay khiến cả thành phố rộn ràng trở nên bé lại chỉ vừa hai đứa.</p>
+        <blockquote data-field="quote">“Tuyết rơi lạnh buốt, nhưng bàn tay em lại ấm hơn cả mùa hè.”</blockquote>
+      </article>
+      <article class="memory-item" data-memory-index="5" data-id="mem-6" data-theme="forever-promise">
+        <img data-memory-index="5" src="./assets/images/tm006.jpg" alt="Lời Hứa Mãi Mãi" />
+        <h3 data-field="title">Lời Hứa Mãi Mãi</h3>
+        <span data-field="date">25 Tháng 12</span>
+        <span data-field="location">Vũ trụ của hai ta</span>
+        <p data-field="story">Tất cả những bức hình cũ là khởi đầu, còn hàng trăm khung hình phía trước vẫn đang chờ hai
+          ta cùng viết tiếp. Cảm ơn em vì đã luôn ở đây, dịu dàng và kiên nhẫn thương anh nhiều đến thế.</p>
+        <blockquote data-field="quote">“Mãi về sau, mong em vẫn là mùa Giáng Sinh đẹp nhất đời anh.”</blockquote>
+      </article>
+    </div>
+
+    <!-- 3. Câu chuyện khi nhấn vào vật thể ở World 1 -->
+    <div data-stories="island">
+      <article data-story-key="giftRed" data-eyebrow="Món quà Giáng Sinh • 01" data-emblem="🎁">
+        <h4 data-field="title">Chiếc Khăn Len Đỏ</h4>
+        <span data-field="meta">Dệt từ những cái ôm ấm áp</span>
+        <div data-field="body">
+          <p>Anh ước mỗi khi gió đông thổi qua, chiếc khăn len này sẽ thay anh quàng lấy vai em, giữ cho đôi má em luôn
+            ửng hồng và nụ cười em chẳng bao giờ lạnh.</p>
+          <p>“Giáng Sinh này, món quà đẹp nhất vẫn là được nắm tay em bước qua tuyết trắng.”</p>
+        </div>
+      </article>
+      <article data-story-key="giftGold" data-eyebrow="Món quà Giáng Sinh • 02" data-emblem="✨">
+        <h4 data-field="title">Vé Du Hành Trọn Đời</h4>
+        <span data-field="meta">Điểm đến: Mọi mùa đông tương lai</span>
+        <div data-field="body">
+          <p>Một tấm vé không bao giờ hết hạn, dành riêng cho em.</p>
+          <p>Quyền lợi đặc biệt: 365 ngày được chiều chuộng, vô hạn cái ôm thật chặt, những buổi tối dạo phố uống cacao
+            nóng, và một người luôn ngồi cạnh nghe em kể mọi chuyện trên đời.</p>
+        </div>
+      </article>
+      <article data-story-key="giftMint" data-eyebrow="Món quà Giáng Sinh • 03" data-emblem="🔔">
+        <h4 data-field="title">Chiếc Chuông Điều Ước</h4>
+        <span data-field="meta">Rung lên mỗi khi nhớ nhau</span>
+        <div data-field="body">
+          <p>Người ta bảo mỗi khi chuông Giáng Sinh ngân vang, một điều ước thật lòng sẽ bay tới những vì sao.</p>
+          <p>Điều ước của anh giản dị lắm: mong em luôn bình an, khỏe mạnh, rạng rỡ — và mong chúng ta sẽ cùng đón thật
+            nhiều mùa Noel nữa.</p>
+        </div>
+      </article>
+      <article data-story-key="tree" data-eyebrow="Cây thông trung tâm" data-emblem="🎄">
+        <h4 data-field="title">Cây Thông Ước Nguyện</h4>
+        <span data-field="meta">Ngôi sao trên đỉnh đang tỏa sáng</span>
+        <div data-field="body">
+          <p>Từng bóng đèn nhỏ treo trên tán thông này giống như những khoảnh khắc hai ta đã góp nhặt suốt cả năm qua —
+            có tiếng cười giòn tan, có cả những phút lặng im đầy thấu hiểu.</p>
+          <p>Ngôi sao vàng trên đỉnh mang một cái tên duy nhất: Hạnh phúc của đôi mình.</p>
+        </div>
+      </article>
+      <article data-story-key="snowman" data-eyebrow="Người bạn nhỏ" data-emblem="☃">
+        <h4 data-field="title">Người Tuyết Gác Đảo</h4>
+        <span data-field="meta">Canh giữ nụ cười của hai bạn</span>
+        <div data-field="body">
+          <p>Chú người tuyết đứng cạnh gốc thông đã chứng kiến biết bao cái nắm tay và ánh mắt ấm áp. Dù trời có lạnh
+            đến mấy, chú vẫn mỉm cười thật tươi để chào đón hai bạn ghé thăm Hòn Đảo Giáng Sinh này!</p>
+        </div>
+      </article>
+      <article data-story-key="cabinExterior" data-eyebrow="Mái ấm phương xa" data-emblem="🏡">
+        <h4 data-field="title">Ngôi Nhà Gỗ Trên Đảo</h4>
+        <span data-field="meta">Ánh đèn luôn sáng chờ ta về</span>
+        <div data-field="body">
+          <p>Khói bếp trắng nhẹ bay lên hòa cùng tuyết rơi. Phía sau ô cửa kính sáng vàng ấm áp kia là một góc nhỏ bình
+            yên — lát nữa ở Chương V, hai ta sẽ cùng bước vào bên trong sưởi ấm nhé!</p>
+        </div>
+      </article>
+      <article data-story-key="couple" data-eyebrow="Nhân vật chính" data-emblem="♥">
+        <h4 data-field="title">Hai Đứa Mình</h4>
+        <span data-field="meta">Giữa thế giới rộng lớn, ta chọn nhau</span>
+        <div data-field="body">
+          <p>Cảm ơn em đã xuất hiện, biến những ngày bình thường nhất trở thành cổ tích.</p>
+          <p>Hãy cùng anh bước tiếp qua 6 thế giới còn lại — từng khu vườn, từng kỷ niệm, rạp phim nhỏ và từng vì sao
+            đều được dựng lên vì em.</p>
+        </div>
+      </article>
+      <article data-story-key="santa" data-eyebrow="Phép màu trên bầu trời" data-emblem="🎅">
+        <h4 data-field="title">Ông Già Noel &amp; Tuần Lộc Bay</h4>
+        <span data-field="meta">Rắc bụi vàng chúc phúc cho hai bạn</span>
+        <div data-field="body">
+          <p>Trên bầu trời cực quang lấp lánh, chú tuần lộc mũi đỏ Rudolph đang dẫn xe trượt của ông già Noel bay vòng
+            quanh Hòn Đảo Giáng Sinh, mang theo bao tải quà và bụi sao vàng rực rỡ.</p>
+          <p>“Chúc hai bạn một mùa Giáng Sinh tràn ngập tiếng cười, bình an và mãi nắm tay nhau đi qua thật nhiều mùa
+            đông nữa!”</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 4. Câu chuyện World 2 – Love Garden -->
+    <div data-stories="garden">
+      <article data-story-key="fountain" data-eyebrow="Đài phun ước nguyện" data-emblem="💧">
+        <h4 data-field="title">Mặt Nước Phản Chiếu</h4>
+        <span data-field="meta">Thả một điều ước xuống làn nước</span>
+        <div data-field="body">
+          <p>Mỗi gợn sóng lấp lánh trên mặt hồ như một nhịp đập khe khẽ. Khi hai ta đứng cạnh nhau soi bóng dưới ánh đèn
+            lồng hồng phấn, cả thế giới ngoài kia bỗng dịu dàng đến lạ.</p>
+        </div>
+      </article>
+      <article data-story-key="roses" data-eyebrow="Vườn hồng bất tử" data-emblem="🌹">
+        <h4 data-field="title">Hoa Hồng Giữa Mùa Đông</h4>
+        <span data-field="meta">Không tàn phai trước gió tuyết</span>
+        <div data-field="body">
+          <p>Giữa mùa đông lạnh giá, những đóa hồng vẫn nở rộ rực rỡ dưới ánh đèn vàng. Cũng như tình yêu chân thành:
+            càng qua nhiều thử thách, càng thêm đằm thắm và bền lâu.</p>
+        </div>
+      </article>
+      <article data-story-key="lanterns" data-eyebrow="Đèn lồng hoa đăng" data-emblem="🏮">
+        <h4 data-field="title">Con Đường Ánh Sáng</h4>
+        <span data-field="meta">Dẫn lối tới những kỷ niệm đẹp</span>
+        <div data-field="body">
+          <p>Mỗi chiếc đèn lồng tỏa ra một quầng sáng ấm áp dọc lối đi, tựa như lời hứa nhỏ anh luôn dành cho em: dù con
+            đường phía trước thế nào, anh cũng sẽ thắp sáng từng bước chân em đi.</p>
+        </div>
+      </article>
+      <article data-story-key="bench" data-eyebrow="Góc hẹn hò" data-emblem="♡">
+        <h4 data-field="title">Ghế Đá Dưới Vòm Đèn</h4>
+        <span data-field="meta">Dành cho những buổi tối kể chuyện</span>
+        <div data-field="body">
+          <p>Giá mà thời gian có thể chậm lại một chút khi ta ngồi cạnh nhau ở đây — nghe gió khẽ lay cánh hồng, ngắm
+            những trái tim ánh sáng chầm chậm bay lên bầu trời đêm.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 5. Câu chuyện World 4 – Romantic Universe -->
+    <div data-stories="universe">
+      <article data-story-key="heartPlanet" data-eyebrow="Trung tâm thiên hà" data-emblem="🪐">
+        <h4 data-field="title">Hành Tinh Trái Tim</h4>
+        <span data-field="meta">Quỹ đạo duy nhất của đôi mình</span>
+        <div data-field="body">
+          <p>Giữa vũ trụ bao la hàng tỷ ngôi sao, có một hành tinh mang hình dáng trái tim luôn phát ra ánh sáng hồng
+            ngọc dịu êm. Nhịp đập của nó đồng điệu với từng khoảnh khắc hai ta nhớ về nhau.</p>
+        </div>
+      </article>
+      <article data-story-key="constellation" data-eyebrow="Chòm sao định mệnh" data-emblem="✧">
+        <h4 data-field="title">Vệ Tinh Lời Hứa</h4>
+        <span data-field="meta">Quay quanh không bao giờ rời xa</span>
+        <div data-field="body">
+          <p>Những mặt trăng nhỏ xoay quanh hành tinh trái tim tượng trưng cho sự tin tưởng, sẻ chia và bình yên — dù vũ
+            trụ có rộng lớn thế nào, ta luôn tìm thấy đường về bên nhau.</p>
+        </div>
+      </article>
+      <article data-story-key="crystal" data-eyebrow="Tinh thể ánh sao" data-emblem="💎">
+        <h4 data-field="title">Bình Thông Điệp Vũ Trụ</h4>
+        <span data-field="meta">Lời nhắn từ tương lai</span>
+        <div data-field="body">
+          <p>“Hàng năm trôi qua, khi nhìn lại đêm nay, hai bạn sẽ mỉm cười vì đã từng yêu nhau thật chân thành, rực rỡ
+            như cả một dải ngân hà!”</p>
+        </div>
+      </article>
+      <article data-story-key="telescope" data-eyebrow="Đài thiên văn nhỏ" data-emblem="🔭">
+        <h4 data-field="title">Nhìn Về Tương Lai</h4>
+        <span data-field="meta">Phía trước là ánh sáng</span>
+        <div data-field="body">
+          <p>Nhìn qua ống kính nhỏ này, anh thấy những chuyến đi xa hai ta sắp đi, những ngôi nhà ấm áp hai ta sẽ dựng,
+            và biết bao mùa Giáng Sinh sum vầy đang chờ đợi.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 6. Câu chuyện World 5 – Love Cabin -->
+    <div data-stories="cabin">
+      <article data-story-key="fireplace" data-eyebrow="Trái tim ngôi nhà" data-emblem="🔥">
+        <h4 data-field="title">Lò Sưởi Ấm Áp</h4>
+        <span data-field="meta">Ánh lửa bập bùng đêm đông</span>
+        <div data-field="body">
+          <p>Tiếng củi khô nổ tí tách khe khẽ, ánh cam vàng phủ lên mọi góc phòng gỗ. Dù bên ngoài khung cửa tuyết có
+            rơi dày đến mấy, chỉ cần có nơi này và có em thì mùa đông luôn thật ấm.</p>
+        </div>
+      </article>
+      <article data-story-key="cocoa" data-eyebrow="Hương vị đêm Noel" data-emblem="☕">
+        <h4 data-field="title">Hai Ly Cacao Nóng</h4>
+        <span data-field="meta">Thêm chút marshmallow ngọt ngào</span>
+        <div data-field="body">
+          <p>Hai làn khói mỏng bay lên giữa ánh đèn vàng dịu. Anh đã pha sẵn hai ly cacao thật thơm — một ly ngọt vừa
+            cho em, một ly đậm ấm cho anh. Ngồi sát vào đây một chút nào!</p>
+        </div>
+      </article>
+      <article data-story-key="cabinGift" data-eyebrow="Hộp quà bên bàn gỗ" data-emblem="🎁">
+        <h4 data-field="title">Chiếc Nhẫn Ánh Sao</h4>
+        <span data-field="meta">Biểu tượng của sự gắn bó</span>
+        <div data-field="body">
+          <p>Không phải chỉ là một món trang sức, mà là lời hẹn ước lặng lẽ: anh muốn ở bên em không chỉ đêm Giáng Sinh
+            này, mà còn qua rất nhiều mùa lễ hội phía trước nữa.</p>
+        </div>
+      </article>
+      <article data-story-key="guitar" data-eyebrow="Giai điệu bình yên" data-emblem="🎸">
+        <h4 data-field="title">Khúc Hát Mùa Đông</h4>
+        <span data-field="meta">Đàn một bản nhạc tặng riêng em</span>
+        <div data-field="body">
+          <p>Cây đàn gỗ dựng cạnh lò sưởi đang chờ vang lên những hợp âm dịu êm nhất. Mỗi nốt nhạc đều viết về nụ cười,
+            ánh mắt và những buổi tối bình yên của đôi ta.</p>
+        </div>
+      </article>
+      <article data-story-key="treeIndoor" data-eyebrow="Góc Giáng Sinh trong nhà" data-emblem="🎄">
+        <h4 data-field="title">Cây Thông Nhỏ Ấm Cúng</h4>
+        <span data-field="meta">Lấp lánh ánh đèn vàng</span>
+        <div data-field="body">
+          <p>Từng quả châu đỏ vàng nhỏ xinh phản chiếu ánh lửa lò sưởi. Ở góc phòng này, chỉ cần kéo rèm nhẹ nhìn ra
+            rừng tuyết, hai ta sẽ thấy cả thế giới như đang ôm lấy mình.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 6b. Câu chuyện World 6 – Love Cinema -->
+    <div data-stories="cinema">
+      <article data-story-key="popcorn" data-eyebrow="Món quen rạp phim" data-emblem="🍿">
+        <h4 data-field="title">Bắp Rang Bơ &amp; Đồ Uống</h4>
+        <span data-field="meta">Hương vị của những buổi tối xem phim</span>
+        <div data-field="body">
+          <p>Một hộp bắp rang bơ thơm lừng đặt giữa hai ta, hai ly nước ngọt mát lạnh, và một bộ phim đặc biệt nhất thế
+            giới: hành trình của hai đứa mình.</p>
+        </div>
+      </article>
+      <article data-story-key="loveseat" data-eyebrow="Hàng ghế VIP" data-emblem="🛋">
+        <h4 data-field="title">Ghế Đôi Tình Yêu</h4>
+        <span data-field="meta">Góc xem phim ấm áp nhất</span>
+        <div data-field="body">
+          <p>Ngả lưng lên chiếc ghế nhung đỏ êm ái, đắp chung tấm chăn len caro và nhìn lên màn ảnh lớn — rạp phim này
+            chỉ mở cửa duy nhất cho hai người thôi.</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- 7. Lá thư Giáng Sinh World 7 – Forever Together -->
+    <article id="forever-letter-content">
+      <h3 data-field="heading">Gửi Em — Giáng Sinh An Lành</h3>
+      <div data-field="body">
+        <p>Tuyết Minh,</p>
+        <p>Em thấy anh giỏi humm cục dàng, anh làm tặng cho cục dàng đó. Cục dàng nhớ mua thuốc đau lưng nhức mắt cho
+          anh nhoaa, Anh dởn đóaa.</p>
+        <p>Giáng Sinh năm nay, anh không cần điều gì thật cầu kỳ. Anh chỉ mong em luôn khỏe mạnh xênh đẹp, luôn giữ được
+          ánh mắt
+          trong veo khi cười, và luôn cảm thấy được yêu thương thật trọn vẹn mỗi khi ở cạnh anh.</p>
+        <p>Dù ngoài kia có bao nhiêu đổi thay hay những ngày bận rộn mệt mỏi, thế giới nhỏ này vẫn luôn ở đây — luôn
+          sáng đèn, luôn có tuyết rơi đẹp nhất và luôn có anh đứng chờ nắm lấy tay em.</p>
+        <p>Chúc em một mùa Giáng Sinh thật ấm áp, ngọt ngào và bình yên. Cảm ơn vì đã là món quà tuyệt vời nhất trong
+          cuộc đời anh.</p>
+      </div>
+      <span data-field="signature">— Mãi yêu em, Merry Christmas ♥</span>
+    </article>
+  </section>
+
+  <!-- Soft radial vignette & cinematic transition flash -->
+  <div id="cinema-vignette" aria-hidden="true"></div>
+  <div id="transition-flash" aria-hidden="true"></div>
+  <div id="world-banner" aria-live="polite" aria-hidden="true">
+    <span class="banner-index" id="banner-index">CHƯƠNG I</span>
+    <h2 class="banner-title" id="banner-title">Christmas Island</h2>
+    <p class="banner-subtitle" id="banner-subtitle">Hòn đảo Giáng Sinh giữa tuyết trắng</p>
+  </div>
+
+  <!-- 3D-Projected Subtle Interaction Tooltip -->
+  <div id="hover-tooltip" class="hover-tooltip" aria-hidden="true">
+    <span class="hover-dot"></span>
+    <span id="hover-tooltip-text">Khám phá</span>
+  </div>
+
+  <!-- Floating Minimal 3D Label Layer (for Portal Door hint) -->
+  <div id="spatial-hints" aria-hidden="true"></div>
+
+  <!-- Futuristic Romantic Glass HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- World 6 Love Cinema: minimal dark frosted overlay with beating heart + tap text -->
+    <div id="cinema-prompt" class="cinema-prompt hidden" role="dialog" aria-label="Chạm vào trái tim để phát">
+      <div class="cinema-prompt-card">
+        <button id="cinema-prompt-heart" class="cinema-heart-btn" aria-label="Chạm vào trái tim để phát">
+          <span class="cinema-heart-pulse" aria-hidden="true"></span>
+          <span class="cinema-heart-pulse delay" aria-hidden="true"></span>
+          <span class="cinema-heart-core" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="76" height="76">
+              <defs>
+                <linearGradient id="cpHeartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffb6da" />
+                  <stop offset="48%" stop-color="#ff6ca8" />
+                  <stop offset="100%" stop-color="#e33d78" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M32 54S8 38.5 8 22.5C8 14.5 14.2 9 21.5 9c4.6 0 8.5 2.4 10.5 6 2-3.6 5.9-6 10.5-6C49.8 9 56 14.5 56 22.5 56 38.5 32 54 32 54z"
+                fill="url(#cpHeartGrad)" stroke="rgba(255,238,210,0.94)" stroke-width="2.2" />
+              <polygon points="27,21 43,30.5 27,40" fill="#fffaf5" />
+            </svg>
+          </span>
+        </button>
+        <p class="cinema-prompt-title">"Mình cùng xem lại kỉ niệm nhoaa cục dàng"</p>
+      </div>
+    </div>
+
+    <!-- Top Responsive Header Bar -->
+    <div class="hud-top-bar">
+      <!-- Top Left: Current World Info -->
+      <header class="hud-top-left glass-panel">
+        <div class="world-badge">
+          <span class="badge-index" id="hud-world-index">01 / 07</span>
+          <span class="badge-dot"></span>
+          <span class="badge-tag" id="hud-world-tag">Mùa đông diệu kỳ</span>
+        </div>
+        <h1 class="hud-title" id="hud-world-title">Christmas Island</h1>
+        <p class="hud-subtitle" id="hud-world-subtitle">Nơi câu chuyện Giáng Sinh của hai ta bắt đầu</p>
+      </header>
+
+      <!-- Top Right: Compact Action Controls -->
+      <nav class="hud-top-right" aria-label="Điều khiển trải nghiệm">
+        <div class="control-cluster glass-panel">
+          <div class="audio-control-wrap">
+            <button id="btn-audio" class="icon-btn" title="Bật/tắt nhạc nền (M)" aria-label="Bật hoặc tắt nhạc nền">
+              <svg viewBox="0 0 24 24" class="icon icon-sound-on" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <svg viewBox="0 0 24 24" class="icon icon-sound-off hidden" fill="none" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+            <div id="volume-popover" class="volume-popover glass-panel">
+              <span class="volume-label">Âm lượng</span>
+              <input id="volume-slider" type="range" min="0" max="1" step="0.02" value="0.55"
+                aria-label="Điều chỉnh âm lượng" />
+              <label class="custom-audio-btn" title="Tải nhạc riêng của hai bạn (.mp3, .wav)">
+                <input id="custom-audio-input" type="file" accept="audio/*" hidden />
+                <span>♪ Nhạc riêng</span>
+              </label>
+            </div>
+          </div>
+
+          <button id="btn-orbit" class="icon-btn active" title="Tự động xoay nhẹ (O)"
+            aria-label="Bật hoặc tắt tự động xoay">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M21 12a9 9 0 0 1-15.5 6.2" />
+              <path d="M3 12a9 9 0 0 1 15.5-6.2" />
+              <polyline points="18 2 18.8 6 14.8 6.8" />
+            </svg>
+          </button>
+
+          <button id="btn-reset" class="icon-btn" title="Đặt lại góc nhìn (R)" aria-label="Đặt lại góc nhìn">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+
+          <button id="btn-guide" class="icon-btn" title="Hướng dẫn tương tác" aria-label="Hướng dẫn tương tác">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2.2-2.5 4" />
+              <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button id="btn-fullscreen" class="icon-btn" title="Toàn màn hình (F)" aria-label="Toàn màn hình">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Center: Context CTAs + Gesture Hint + Love Journey Progress Bar -->
+    <footer class="hud-bottom">
+      <div id="context-cta-wrap" class="context-cta-wrap">
+        <button id="btn-autotour" class="cta-pill glass-pill hidden">
+          <span class="cta-spark">▶</span>
+          <span>Xem lần lượt</span>
+        </button>
+        <button id="btn-fireworks" class="cta-pill glass-pill hidden">
+          <span class="cta-spark">✦</span>
+          <span>Pháo hoa tim</span>
+        </button>
+        <button id="btn-letter" class="cta-pill cta-pill-gold glass-pill hidden">
+          <span class="cta-spark">✉</span>
+          <span>Lời chúc Giáng Sinh</span>
+        </button>
+        <!-- Interactive Heart-to-Portal Swipe Slider (replaces plain click button!) -->
+        <div id="portal-slider" class="portal-slider glass-pill" role="slider" tabindex="0"
+          aria-label="Kéo trái tim sang phải để mở cánh cổng sang thế giới tiếp theo" aria-valuemin="0"
+          aria-valuemax="100" aria-valuenow="0">
+          <div id="portal-slider-fill" class="portal-slider-fill" aria-hidden="true"></div>
+          <div class="portal-slider-label-wrap" aria-hidden="true">
+            <span id="portal-slider-label" class="portal-slider-label">Kéo ♥ vào Love Garden</span>
+            <span class="portal-slider-chevrons">»»</span>
+          </div>
+          <div id="portal-gate-icon" class="portal-gate-icon" aria-hidden="true">◈</div>
+          <div id="portal-thumb" class="portal-thumb" aria-hidden="true">♥</div>
+        </div>
+      </div>
+
+      <div id="drag-hint" class="drag-hint glass-pill">
+        <span class="drag-orbit-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7">
+            <ellipse cx="12" cy="12" rx="9" ry="4.5" />
+            <path d="M8 7l4-3 4 3" />
+          </svg>
+        </span>
+        <span id="drag-hint-text">Kéo để xoay 360° • Cuộn để zoom • Nhấn vào vật thể phát sáng</span>
+      </div>
+
+      <div class="journey-bar glass-panel" role="navigation" aria-label="Hành trình 7 thế giới tình yêu">
+        <div class="journey-track-wrap">
+          <div class="journey-line">
+            <div class="journey-line-fill" id="journey-fill"></div>
+          </div>
+          <div class="journey-stops" id="journey-stops"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast glass-pill hidden" role="status" aria-live="polite"></div>
+
+  <!-- Interactive Modal Overlay -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-hidden="true">
+    <!-- Story / Gift / Guide Card -->
+    <div id="modal-card" class="modal-card glass-modal hidden">
+      <button class="modal-close" data-close-modal aria-label="Đóng">✕</button>
+      <div class="modal-eyebrow" id="modal-eyebrow">Câu chuyện nhỏ</div>
+      <div class="modal-emblem" id="modal-emblem">✦</div>
+      <h2 class="modal-title" id="modal-title">Tiêu đề</h2>
+      <div class="modal-meta" id="modal-meta"></div>
+      <p class="modal-body" id="modal-body"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+
+    <!-- Expanded Memory Gallery Card -->
+    <div id="memory-modal" class="memory-modal glass-modal hidden">
+      <button class="modal-close" data-close-modal aria-label="Đóng">✕</button>
+      <div class="memory-layout">
+        <div class="memory-frame-box">
+          <img id="memory-image" alt="Ảnh kỷ niệm của hai người" />
+          <div class="memory-frame-glow"></div>
+        </div>
+        <div class="memory-details">
+          <span class="modal-eyebrow" id="memory-index">KỶ NIỆM 01 / 06</span>
+          <h2 class="memory-title" id="memory-title">Lần Đầu Gặp Gỡ</h2>
+          <div class="memory-meta">
+            <span id="memory-date">25 Tháng 12</span>
+            <span class="meta-sep">•</span>
+            <span id="memory-location">Con phố lên đèn</span>
+          </div>
+          <p class="memory-story" id="memory-story"></p>
+          <blockquote class="memory-quote" id="memory-quote"></blockquote>
+          <div class="memory-nav">
+            <button id="memory-prev" class="glass-btn">← Trước</button>
+            <button id="memory-next" class="glass-btn">Tiếp →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Special Christmas Wish Letter Card (World 6) -->
+    <div id="letter-modal" class="letter-modal glass-modal hidden">
+      <button class="modal-close" data-close-modal aria-label="Đóng">✕</button>
+      <div class="letter-seal">♥</div>
+      <div class="modal-eyebrow">OUR LOVE UNIVERSE • 25.12</div>
+      <h2 class="letter-heading" id="letter-heading">Gửi Người Thương Của Anh</h2>
+      <div class="letter-body" id="letter-body"></div>
+      <div class="letter-signature" id="letter-signature">— Mãi yêu em, Merry Christmas</div>
+      <div class="letter-actions">
+        <button id="letter-firework-btn" class="glass-btn glass-btn-gold">✦ Thắp sáng pháo hoa</button>
+        <button id="letter-replay-btn" class="glass-btn">↺ Du hành lại từ đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading & Welcome Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-cosmos" aria-hidden="true">
+      <span class="star-dot s1"></span>
+      <span class="star-dot s2"></span>
+      <span class="star-dot s3"></span>
+      <span class="star-dot s4"></span>
+      <span class="star-dot s5"></span>
+      <span class="star-dot s6"></span>
+    </div>
+    <div class="loading-content">
+      <div class="orbital-heart" aria-hidden="true">
+        <div class="orbit-ring r1"></div>
+        <div class="orbit-ring r2"></div>
+        <div class="heart-core">♥</div>
+      </div>
+      <p class="loading-kicker">MERRY CHRISTMAS • 3D 360° EXPERIENCE</p>
+      <h1 class="loading-title">Our Love Universe</h1>
+      <!-- <p class="loading-desc">Bảy thế giới tình yêu ảo được dệt bằng tuyết trắng, ánh sao, rạp phim riêng và hơi ấm của
+        hai ta.</p> -->
+
+      <div id="loading-progress-wrap" class="loading-progress-wrap">
+        <div class="loading-bar-bg">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <span id="loading-status" class="loading-status">Đang thắp sáng những vì sao… 0%</span>
+      </div>
+
+      <button id="btn-enter-universe" class="enter-btn hidden">
+        <span class="enter-btn-glow"></span>
+        <span>Bước vào thế giới của hai ta</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </button>
+
+      <!-- <div class="loading-tips">
+        <span>Kéo 360°</span>
+        <span>•</span>
+        <span>Nhạc nền Web Audio</span>
+        <span>•</span>
+        <span>Chuyển cảnh Portal 3D</span>
+      </div> -->
+    </div>
+  </div>
+
+  <!-- WebGL Fallback -->
+  <div id="webgl-fallback" class="webgl-fallback hidden" role="alert">
+    <div class="fallback-card glass-modal">
+      <div class="modal-emblem">✦</div>
+      <h2>Thiết bị chưa hỗ trợ WebGL 3D</h2>
+      <p>
+        “OUR LOVE UNIVERSE – Merry Christmas” sử dụng đồ họa 3D thời gian thực bằng WebGL / Three.js.
+        Vui lòng mở trang bằng trình duyệt hiện đại (Chrome, Safari, Edge hoặc Firefox) và bật tăng tốc phần cứng
+        để khám phá trọn vẹn 6 thế giới tình yêu 360°.
+      </p>
+      <p class="fallback-note">Chúc hai bạn một mùa Giáng Sinh thật ấm áp và hạnh phúc ♥</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>
